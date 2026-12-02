@@ -19,7 +19,7 @@
     "dev": "tsx watch ./src/main.ts",
     "lint:tsc": "tsc",
     "lint:eslint": "eslint . -c eslint.config.mjs",
-    "test": "jest --runInBand --passWithNoTests --detectOpenHandles --forceExit",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --passWithNoTests --detectOpenHandles --forceExit",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix",
     "lint": "run-z lint:prettier,lint:eslint,lint:tsc",
     "start": "tsx ./src/main.ts",
