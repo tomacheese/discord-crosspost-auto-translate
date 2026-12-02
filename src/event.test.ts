@@ -488,13 +488,10 @@ describe('EventHandler', () => {
       return environment
     }
 
-    const edit = (
-      environment: ReturnType<typeof createEnvironment>,
-      content = 'hello'
-    ) =>
+    const edit = (environment: ReturnType<typeof createEnvironment>) =>
       environment.handler.onMessageUpdate(
-        environment.createMessage('source-1', content),
-        environment.createMessage('source-1', content)
+        environment.createMessage('source-1'),
+        environment.createMessage('source-1')
       )
 
     it('should delete the replies and forget them when the translation equals the original', async () => {

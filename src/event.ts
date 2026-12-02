@@ -57,12 +57,12 @@ export class EventHandler {
       }
       message = messageTemp
     }
-    // Ignore messages that are not in a guild text-based channel
-    if (!message.channel.isTextBased() || !message.inGuild()) {
-      return
-    }
-    // Ignore messages that are not crossposted
-    if (!message.flags.has('IsCrosspost')) {
+    // Ignore messages that are not in a guild text-based channel, or not crossposted
+    if (
+      !message.channel.isTextBased() ||
+      !message.inGuild() ||
+      !message.flags.has('IsCrosspost')
+    ) {
       return
     }
     // Ignore if our own user is unavailable
