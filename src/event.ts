@@ -9,7 +9,7 @@ import {
   RESTJSONErrorCodes,
 } from 'discord.js'
 import { Configuration } from './config'
-import { Logger } from '@book000/node-utils'
+import { Logger, writeJsonAtomicSync } from '@book000/node-utils'
 import { Utils } from './utils'
 import { KeyedLatestQueue } from './keyed-queue'
 import fs from 'node:fs'
@@ -229,10 +229,7 @@ export class EventHandler {
       data[message.id] = replies.map((reply) => reply.id)
     }
 
-    // Write to a temp file and rename so replies.json is not corrupted if the process dies mid-write
-    const temporaryPath = `${path}.tmp`
-    fs.writeFileSync(temporaryPath, JSON.stringify(data))
-    fs.renameSync(temporaryPath, path)
+    writeJsonAtomicSync(path, data)
   }
 
   /**

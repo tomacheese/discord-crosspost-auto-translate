@@ -612,24 +612,21 @@ describe('EventHandler', () => {
   })
 
   describe('saving replies', () => {
-    it('should write to a temporary file and rename it over the replies file', async () => {
+    it('should replace the replies file content without leaving other files', async () => {
       const { handler, createMessage } = createEnvironment()
-      const temporaryPath = `${repliesPath}.tmp`
-      const writeSpy = jest.spyOn(fs, 'writeFileSync')
-      const renameSpy = jest.spyOn(fs, 'renameSync')
+      fs.writeFileSync(repliesPath, JSON.stringify({ other: ['reply-x'] }))
 
       await handler.onMessageCreate(createMessage('source-1'))
 
-      const writtenPaths = writeSpy.mock.calls
-        .map(([file]) => file)
-        .filter((file) => file === repliesPath || file === temporaryPath)
-      expect(writtenPaths).toEqual([temporaryPath])
-      expect(renameSpy).toHaveBeenCalledWith(temporaryPath, repliesPath)
+      expect(readReplies()).toEqual({
+        other: ['reply-x'],
+        'source-1': ['reply-1'],
+      })
+      expect(fs.readdirSync(tempDirectory)).toEqual(['replies.json'])
     })
 
     it('should keep the replies file untouched when writing fails', async () => {
       const { handler, createMessage } = createEnvironment()
-      const temporaryPath = `${repliesPath}.tmp`
       const original = JSON.stringify({ other: ['reply-x'] })
       fs.writeFileSync(repliesPath, original)
       const error = new Error('write failed')
@@ -637,11 +634,7 @@ describe('EventHandler', () => {
       jest
         .spyOn(fs, 'writeFileSync')
         .mockImplementation((file, data, options) => {
-          if (file === repliesPath) {
-            originalWrite(file, '{"other": ["reply-x"', options)
-            throw error
-          }
-          if (file === temporaryPath) {
+          if (typeof file === 'number') {
             throw error
           }
           originalWrite(file, data, options)
@@ -651,6 +644,7 @@ describe('EventHandler', () => {
         handler.onMessageCreate(createMessage('source-1'))
       ).rejects.toBe(error)
       expect(fs.readFileSync(repliesPath, 'utf8')).toBe(original)
+      expect(fs.readdirSync(tempDirectory)).toEqual(['replies.json'])
     })
 
     it('should keep the replies file untouched when renaming fails', async () => {
@@ -666,19 +660,7 @@ describe('EventHandler', () => {
         handler.onMessageCreate(createMessage('source-1'))
       ).rejects.toBe(error)
       expect(fs.readFileSync(repliesPath, 'utf8')).toBe(original)
-    })
-
-    it('should keep other entries and leave no temporary file', async () => {
-      const { handler, createMessage } = createEnvironment()
-      fs.writeFileSync(repliesPath, JSON.stringify({ other: ['reply-x'] }))
-
-      await handler.onMessageCreate(createMessage('source-1'))
-
-      expect(readReplies()).toEqual({
-        other: ['reply-x'],
-        'source-1': ['reply-1'],
-      })
-      expect(fs.existsSync(`${repliesPath}.tmp`)).toBe(false)
+      expect(fs.readdirSync(tempDirectory)).toEqual(['replies.json'])
     })
   })
 })
