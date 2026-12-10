@@ -44,8 +44,12 @@ After creating `data/config.json` as described in the [configuration section](#c
 
 ```bash
 pnpm install
+pnpm build
 pnpm start
 ```
+
+`pnpm build` compiles TypeScript into `dist/`, and `pnpm start` runs the compiled `dist/main.js` with `node`.
+For development, use `pnpm dev` (runs the TypeScript sources with `tsx watch`).
 
 ## Configuration
 

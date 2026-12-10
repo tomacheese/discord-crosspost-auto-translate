@@ -20,9 +20,9 @@ When a message is edited, the existing replies are edited or recreated.
 
 ```bash
 pnpm install     # Install dependencies
-pnpm dev         # Run with tsx watch
-pnpm start       # Run once with tsx
-pnpm compile     # Type-check and build to dist (tsc -p .)
+pnpm dev         # Run with tsx watch (development only)
+pnpm build       # Compile to dist with tsc (tsconfig.build.json, tests excluded)
+pnpm start       # Run the built output (node dist/main.js, run pnpm build first)
 pnpm test        # Jest
 pnpm lint        # Prettier check + ESLint + tsc
 pnpm fix         # Prettier write + ESLint fix
@@ -38,6 +38,7 @@ pnpm generate-schema  # Generate schema/Configuration.json from src/config.ts
 - `src/utils.ts`: `Utils.escape` / `unescape` (protect formatting from translation), `translate` (calls the GAS web app via `fetch`), `chunkedText`.
 - `src/config.ts`: Config type and validation (`@book000/node-utils` `ConfigFramework`). The path is `data/config.json`, overridable with `CONFIG_PATH` / `CONFIG_FILE`.
 - `gas-script.js`: Code deployed to Google Apps Script. It does not run in this repository's Node.js environment; do not apply Node-side lint/type conventions to it.
+- `tsconfig.build.json`: Production build config (extends `tsconfig.json`, excludes `src/**/*.test.ts`).
 - Tests are Jest (`src/*.test.ts`).
 
 ## Rules and invariants
@@ -51,4 +52,8 @@ pnpm generate-schema  # Generate schema/Configuration.json from src/config.ts
 - Translated text is split into chunks of at most 1900 characters (Discord's limit is 2000).
 - `Utils.escape` / `unescape` must stay symmetric: any new escape pattern needs a matching unescape and tests in `src/utils.test.ts`.
 - `data/replies.json` (override: `REPLIES_MESSAGE_PATH`) maps original message ID to reply IDs. It is written to a temp file and renamed so it is not corrupted if the process dies mid-write.
+- The production image (`Dockerfile`) is multi-stage (`prod-deps`, `builder`, `runner`). The runner contains only production dependencies, `package.json` (read at run time for the release version) and `dist`, with no pnpm, tsx, typescript or TypeScript sources, and starts with `ENTRYPOINT [ "node", "dist/main.js" ]`. Do not route it through `pnpm start`; the path follows `outDir` / `rootDir`.
+- Packages imported at runtime must be in `dependencies`; dev, build and test tools go in `devDependencies`.
+- The pnpm version in the `ghcr.io/pnpm/pnpm` image tag in the `Dockerfile` must equal `packageManager` in `package.json` (Renovate updates them together).
+- `tsconfig.build.json` is the production build config (tests excluded); `tsconfig.json` (used by `pnpm lint`) still type-checks tests.
 - Do not add commits to Renovate-created PRs.
