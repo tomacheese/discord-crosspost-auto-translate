@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.8
-        version: 1.27.8
+        specifier: 1.27.9
+        version: 1.27.9
       discord.js:
         specifier: 14.28.1
         version: 14.28.1
@@ -407,8 +407,8 @@ packages:
     peerDependencies:
       eslint: ^10.4.0
 
-  '@book000/node-utils@1.27.8':
-    resolution: {integrity: sha512-d/4f+KN0iSL91ugx/0dPnkQahqgB8UZJUNRAqoTyGFpY0m8N43/gkKbKCZu6SPN9vyWWIRWDeq04MAHCku6LjQ==}
+  '@book000/node-utils@1.27.9':
+    resolution: {integrity: sha512-4/v0FGBe2MUI4IwDvom6IrSiZVOoyBMrl3ByTAcMP7bc/z5zGBVocpT/MKT4eynn7KMDWdPcYjrb5u84EiCLbQ==}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -3153,7 +3153,7 @@ snapshots:
       - ts-declaration-location
       - typescript
 
-  '@book000/node-utils@1.27.8':
+  '@book000/node-utils@1.27.9':
     dependencies:
       '@sentry/node': 11.23.0
       cycle: 1.0.3
