@@ -30,7 +30,7 @@
     "build": "rimraf dist && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.17.18",
+    "@book000/eslint-config": "1.18.14",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.11",
     "eslint": "10.16.0",
